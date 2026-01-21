@@ -13,7 +13,7 @@ export function isNumber(data: unknown): data is number {
 }
 
 export function isNull(data: unknown): data is null {
-    return typeof data === null
+    return data === null
 }
 
 export function isFunction(data: unknown): data is () => unknown {
@@ -21,7 +21,7 @@ export function isFunction(data: unknown): data is () => unknown {
 }
 
 export function isUndefined(data: unknown): data is undefined {
-    return typeof data === "undefined"
+    return data === undefined
 }
 
 export function isBoolean(data: unknown): data is boolean {
@@ -56,7 +56,7 @@ export function assertNumber(
     name = "data"
 ): asserts data is number {
     if (!isNumber(data)) {
-        throw Error(
+        throw new TypeError(
             `${name} was expected to be a number but we got ${typeof data}!`
         )
     }
@@ -67,7 +67,7 @@ export function assertString(
     name = "data"
 ): asserts data is string {
     if (!isString(data)) {
-        throw Error(
+        throw new TypeError(
             `${name} was expected to be a string but we got ${typeof data}!`
         )
     }
@@ -78,7 +78,7 @@ export function assertOptionalString(
     name = "data"
 ): asserts data is string | undefined {
     if (data && !isString(data)) {
-        throw Error(
+        throw new TypeError(
             `${name} was expected to be a string but we got ${typeof data}!`
         )
     }
@@ -89,7 +89,7 @@ export function assertBoolean(
     name = "data"
 ): asserts data is boolean {
     if (!isBoolean(data)) {
-        throw Error(
+        throw new TypeError(
             `${name} was expected to be a boolean but we got ${typeof data}!`
         )
     }
@@ -100,7 +100,7 @@ export function assertObject(
     name = "data"
 ): asserts data is Record<string, unknown> {
     if (!isObject(data)) {
-        throw Error(
+        throw new TypeError(
             `${name} was expected to be an object but we got ${typeof data}!`
         )
     }
@@ -111,7 +111,7 @@ export function assertArray(
     name = "data"
 ): asserts data is unknown[] {
     if (!Array.isArray(data)) {
-        throw Error(
+        throw new TypeError(
             `${name} was expected to be an Array but we got ${typeof data}!`
         )
     }
@@ -122,7 +122,7 @@ export function assertArrayBuffer(
     name = "data"
 ): asserts data is ArrayBuffer {
     if (!isArrayBuffer(data)) {
-        throw Error(
+        throw new TypeError(
             `${name} was expected to be an ArrayBuffer but we got ${typeof data}!`
         )
     }
@@ -133,7 +133,7 @@ export function assertOptionalArrayBuffer(
     name = "data"
 ): asserts data is ArrayBuffer | undefined {
     if (data && !isArrayBuffer(data)) {
-        throw Error(
+        throw new TypeError(
             `${name} was expected to be an ArrayBuffer but we got ${typeof data}!`
         )
     }
@@ -167,32 +167,69 @@ export type TypeDef =
     | ["partial", { [name: string]: TypeDef }]
     | { [name: string]: TypeDef }
 
-type RealType<T extends TypeDef> = T extends "boolean" ? boolean :  
-  T extends "function" ? ()=>unknown : 
-  T extends "null" ? null : 
-  T extends "number" ? number : 
-  T extends "string" ? string : 
-  T extends "undefined" ? undefined : 
-  T extends "unknown" ? unknown : 
-  T extends ["?", TypeDef] ? RealType<T[1]> | undefined :
-//   T extends ["|", ...TypeDef[]] ? RealType<T[1]> | RealType<T[2]> :
-  T extends ["tuple", TypeDef] ? Array<RealType<T[1]>> :
-  T extends ["array", TypeDef] ? Array<RealType<T[1]>> :
-  T extends { [name: string]: TypeDef } ? { [key in keyof T]: RealType<T[key]> } :
-  T extends ["partial", { [name: string]: TypeDef }] ? Partial<{ [key in keyof T[1]]: RealType<T[1][key]> }> :
-  T extends ["map", TypeDef] ? Record<string, RealType<T[1]>> :
-  T extends ["literal", ...string[]] ? NonNullable<T[1] | T[2] | T[3] | T[4] | T[5] | T[6] | T[7] | T[8] | T[9] | T[10] | T[11] | T[12] | T[13] | T[14] | T[15] | T[16] | T[17] | T[18] | T[19] | T[20]> :
-  unknown
-  
-  export function isType<T extends TypeDef>(
+type RealType<T extends TypeDef> = T extends "boolean"
+    ? boolean
+    : T extends "function"
+      ? () => unknown
+      : T extends "null"
+        ? null
+        : T extends "number"
+          ? number
+          : T extends "string"
+            ? string
+            : T extends "undefined"
+              ? undefined
+              : T extends "unknown"
+                ? unknown
+                : T extends ["?", TypeDef]
+                  ? RealType<T[1]> | undefined
+                  : //   T extends ["|", ...TypeDef[]] ? RealType<T[1]> | RealType<T[2]> :
+                    T extends ["tuple", TypeDef]
+                    ? Array<RealType<T[1]>>
+                    : T extends ["array", TypeDef]
+                      ? Array<RealType<T[1]>>
+                      : T extends { [name: string]: TypeDef }
+                        ? { [key in keyof T]: RealType<T[key]> }
+                        : T extends ["partial", { [name: string]: TypeDef }]
+                          ? Partial<{
+                                [key in keyof T[1]]: RealType<T[1][key]>
+                            }>
+                          : T extends ["map", TypeDef]
+                            ? Record<string, RealType<T[1]>>
+                            : T extends ["literal", ...string[]]
+                              ? NonNullable<
+                                    | T[1]
+                                    | T[2]
+                                    | T[3]
+                                    | T[4]
+                                    | T[5]
+                                    | T[6]
+                                    | T[7]
+                                    | T[8]
+                                    | T[9]
+                                    | T[10]
+                                    | T[11]
+                                    | T[12]
+                                    | T[13]
+                                    | T[14]
+                                    | T[15]
+                                    | T[16]
+                                    | T[17]
+                                    | T[18]
+                                    | T[19]
+                                    | T[20]
+                                >
+                              : unknown
+
+export function isType<T extends TypeDef>(
     data: unknown,
     type: T,
     logErrors: string | null = null
 ): data is RealType<T> {
     return isType$<RealType<T>>(data, type, logErrors)
 }
-  
-  export function isType$<T>(
+
+export function isType$<T>(
     data: unknown,
     type: TypeDef,
     logErrors: string | null = null
@@ -200,11 +237,11 @@ type RealType<T extends TypeDef> = T extends "boolean" ? boolean :
     try {
         assertType$<T>(data, type)
         return true
-    } catch (ex) {
+    } catch (error) {
         if (logErrors) {
             console.error("[Invalid type]", logErrors)
             console.error(data)
-            console.debug(ex)
+            console.debug(error)
         }
         return false
     }
@@ -229,8 +266,8 @@ export function assertType$<T>(
 
     if (type === "null") {
         if (data !== null) {
-            console.log("🚀 [index] data = ", data, typeof data) // @FIXME: Remove this line written on 2024-10-18 at 13:22
-            throw Error(
+            console.log("🚀 [index] data =", data, typeof data) // @FIXME: Remove this line written on 2024-10-18 at 13:22
+            throw new TypeError(
                 `Expected ${prefix} to be a null and not a ${prettyTypeof(
                     data
                 )}!`
@@ -240,7 +277,7 @@ export function assertType$<T>(
     }
     if (typeof type === "string") {
         if (typeof data !== type) {
-            throw Error(
+            throw new TypeError(
                 `Expected ${prefix} to be a ${type} and not a ${prettyTypeof(
                     data
                 )}!`
@@ -279,7 +316,7 @@ export function assertType$<T>(
                 assertTypeCustom(data, prefix, type)
                 return
             default:
-                throw Error(
+                throw new TypeError(
                     `Don't know how to create a type guard for this kind of type: ${JSON.stringify(
                         type
                     )}`
@@ -288,7 +325,7 @@ export function assertType$<T>(
     }
 
     if (typeof data !== "object")
-        throw Error(
+        throw new TypeError(
             `Expected ${prefix} to be an object and not a ${prettyTypeof(
                 data
             )}!`
@@ -309,7 +346,7 @@ function assertTypeTuple(
 ): asserts data is unknown[] {
     assertArray(data)
     if (types.length > data.length) {
-        throw Error(
+        throw new TypeError(
             `Expected ${prefix}'s length to be at least ${types.length} and not ${data.length}!`
         )
     }
@@ -343,7 +380,7 @@ function assertTypePartial(
         if (typeof name !== "string") continue
 
         const attrib: unknown = data[name]
-        if (typeof attrib !== "undefined") {
+        if (attrib !== undefined) {
             assertType$(attrib, type[name], `${prefix}.${name}`)
         }
     }
@@ -351,7 +388,7 @@ function assertTypePartial(
 
 function assertTypeArray(data: unknown, prefix: string, type: TypeDefArray) {
     if (!Array.isArray(data))
-        throw Error(
+        throw new TypeError(
             `Expected ${prefix} to be an array and not a ${prettyTypeof(data)}!`
         )
     const [, subType, constraints] = type
@@ -359,19 +396,19 @@ function assertTypeArray(data: unknown, prefix: string, type: TypeDefArray) {
         const len = data.length
         if (isNumber(constraints)) {
             if (len !== constraints) {
-                throw Error(
+                throw new TypeError(
                     `Expected ${prefix}'s length to be ${constraints} and not ${len}!`
                 )
             }
         } else {
             const { min, max } = constraints
             if (isNumber(min) && len < min) {
-                throw Error(
+                throw new TypeError(
                     `Expected ${prefix}'s MIN length to be ${min} and not ${len}!`
                 )
             }
             if (isNumber(max) && len > max) {
-                throw Error(
+                throw new TypeError(
                     `Expected ${prefix}'s MAX length to be ${max} and not ${len}!`
                 )
             }
@@ -385,7 +422,7 @@ function assertTypeArray(data: unknown, prefix: string, type: TypeDefArray) {
 
 function assertTypeMap(data: unknown, prefix: string, type: ["map", TypeDef]) {
     if (!isObject(data))
-        throw Error(
+        throw new TypeError(
             `Expected ${prefix} to be an object and not a ${prettyTypeof(
                 data
             )}!`
@@ -403,7 +440,7 @@ function assertTypeOptional(
     prefix: string,
     type: ["?", TypeDef]
 ) {
-    if (typeof data === "undefined") return
+    if (data === undefined) return
 
     const [, optionalType] = type
     assertType$(data, optionalType, prefix)
@@ -416,7 +453,7 @@ function assertTypeAlternative(
 ) {
     const [, ...altTypes] = type
     if (altTypes.length === 0)
-        throw Error(
+        throw new TypeError(
             `No type has been defined for this alternative: ${JSON.stringify(
                 type
             )}!`
@@ -431,8 +468,8 @@ function assertTypeAlternative(
             if (ex instanceof Error) exceptions.push(ex)
         }
     }
-    throw new Error(
-        `All alternatives failed!${exceptions.map(ex => `\n${ex.message}`)}`
+    throw new TypeError(
+        `All alternatives failed!${exceptions.map((ex) => `\n${ex.message}`)}`
     )
 }
 
@@ -445,9 +482,9 @@ function assertTypeLiteral(
     for (const literal of literals) {
         if (data === literal) return
     }
-    throw Error(
+    throw new TypeError(
         `Expected ${prefix} to be a literal (${literals
-            .map(item => `"${item}"`)
+            .map((item) => `"${item}"`)
             .join(" | ")}) and not a ${prettyTypeof(data)}!`
     )
 }
@@ -459,7 +496,9 @@ function assertTypeCustom(
 ) {
     // Custom type guard.
     if (!typeGuard(data)) {
-        throw Error(`Expected ${typeGuard.name}(${prefix}) to return true!`)
+        throw new TypeError(
+            `Expected ${typeGuard.name}(${prefix}) to return true!`
+        )
     }
     return
 }
