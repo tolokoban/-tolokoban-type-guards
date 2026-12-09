@@ -1,5 +1,5 @@
 {
-    "name": "@tolokoban/type-guards",
+    "name": "tolokoban.type-guards",
     "version": "0.9.0",
     "private": false,
     "main": "./dist/index.js",
