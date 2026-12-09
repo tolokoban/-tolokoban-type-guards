@@ -2,4 +2,4 @@ node_modules/
 .vscode/
 src/
 rollup.config.*
-tsconfig.*
+tsconfig.*vitest.config.*

@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest"
 import { TypeDef, assertType, ensureType, isType } from "."
 
 const isNeverMyType = (_data: unknown) => false
